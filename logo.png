@@ -1,51 +1,13 @@
-import os
-import discord
-from discord.ext import commands
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
-TOKEN = os.getenv("DISCORD_TOKEN")
+# Abre tu logo
+logo = Image.open("logo.png").convert("RGB")
 
-intents = discord.Intents.default()
-intents.message_content = True
-bot = commands.Bot(command_prefix="!", intents=intents)
+# Lo deja grande
+logo = logo.resize((900, 280))
 
-# ---------- FUENTES ----------
-def fuente(tam, bold=False):
-    for n in (["arialbd.ttf", "arial.ttf"] if bold else ["arial.ttf", "DejaVuSans.ttf"]):
-        try:
-            return ImageFont.truetype(n, tam)
-        except:
-            continue
-    return ImageFont.load_default()
-
-# ---------- CREAR PLANILLA ----------
-def crear_planilla(bus, origen, destino, fecha, hora, conductor, libres, total=43):
-    W = 1080
-    H = 1350
-    img = Image.new("RGB", (W, H), (0, 0, 0))
-    draw = ImageDraw.Draw(img)
-
-    # 1. LOGO GRANDE ARRIBA
-    try:
-        logo = Image.open("logo.png").convert("RGB")
-        logo = logo.resize((900, 280))
-        img.paste(logo, ((W-900)//2, 10))
-    except:
-        draw.text((60, 100), "EXPRESO CACHAPOAL", fill=(255,255,255), font=fuente(50, True))
-
-    # 2. FOTO DEL BUS
-    foto_bus = f"maquinas/{bus}.png"
-    try:
-        foto = Image.open(foto_bus).convert("RGB")
-        foto = foto.resize((W, 480))
-        img.paste(foto, (0, 300))
-    except:
-        try:
-            foto = Image.open("logo.png").convert("RGB")
-            foto = foto.resize((W, 480))
-            img.paste(foto, (0, 300))
-        except:
-            pass
-
-    # 3. TITULO
-    draw.text((60, 810), "PLANILLA DE RUTA", fill=(255,255,255), font=fuente
+# Crea fondo negro y lo pega arriba
+fondo = Image.new("RGB", (1080, 350), (0, 0, 0))
+fondo.paste(logo, (90, 10))
+fondo.save("prueba_logo.png")
+print("Listo")
