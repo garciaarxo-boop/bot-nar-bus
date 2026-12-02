@@ -91,18 +91,71 @@ class MaquinaView(discord.ui.View):
     async def elegir(self, interaction: discord.Interaction):
         datos['maquina'] = self.select.values[0]
         await mostrar_resumen(interaction)
+from PIL import Image, ImageDraw, ImageFont
+import io
 
+def crear_imagen_asientos(datos, libres):
+    logo = Image.open("logo.jpg").convert("RGB")
+    W, H = 1080, 1600
+    bg = Image.new("RGB", (W, H), (0, 0, 0))
+    draw = ImageDraw.Draw(bg)
+
+    # Logo
+    lw, lh = logo.size
+    new_w = 700
+    new_h = int(lh * new_w / lw)
+    logo_r = logo.resize((new_w, new_h))
+    bg.paste(logo_r, ((W - new_w)//2, 30))
+    y = 30 + new_h + 20
+
+    fb = ImageFont.truetype("DejaVuSans-Bold.ttf", 38)
+    fn = ImageFont.truetype("DejaVuSans-Bold.ttf", 32)
+    fs = ImageFont.truetype("DejaVuSans-Bold.ttf", 26)
+    fsmall = ImageFont.truetype("DejaVuSans.ttf", 24)
+
+    draw.line([(80, y), (W-80, y)], fill=(255, 200, 0), width=4); y += 25
+    draw.text((80, y), "RUTA CONFIRMADA", font=fb, fill=(255,255,255)); y += 55
+    draw.text((80, y), f"{datos['origen']}  ->  {datos['destino']}", font=fn, fill=(255,200,0)); y += 50
+    draw.text((80, y), f"Salida: {datos['salida']}    Llegada: {datos['llegada']}", font=fsmall, fill=(220,220,220)); y += 40
+    draw.text((80, y), "Salon Cama - 43 Asientos", font=fsmall, fill=(180,180,180)); y += 50
+    draw.text((80, y), "ASIENTOS", font=fb, fill=(255,255,255)); y += 60
+
+    cols = 4
+    cell_w = (W-160)//cols
+    cell_h = 62
+    for i in range(1, 44):
+        col = (i-1) % cols
+        row = (i-1) // cols
+        x = 80 + col*cell_w
+        yy = y + row*cell_h
+        if i in libres:
+            draw.rounded_rectangle([x, yy, x+cell_w-12, yy+48], radius=10, fill=(20,120,50))
+            txt = f"{i:02}  LIBRE"
+        else:
+            draw.rounded_rectangle([x, yy, x+cell_w-12, yy+48], radius=10, fill=(45,45,45))
+            txt = f"{i:02}  OCUPADO"
+        draw.text((x+12, yy+10), txt, font=fs, fill=(255,255,255))
+
+    buf = io.BytesIO()
+    bg.save(buf, format="PNG")
+    buf.seek(0)
+    return buf
 class FinalView(discord.ui.View):
     @discord.ui.button(label="Confirmar ruta", style=discord.ButtonStyle.success)
     async def confirmar(self, interaction, button):
-        texto = f"🚌 **RUTA CONFIRMADA ✅**\n\n📍 Origen: {datos['origen']}\n📍 Destino: {datos['destino']}\n🕐 Hora de salida: {datos['salida']}\n🕐 Hora de llegada: {datos['llegada']}\n🛋️ Clase: {datos['clase']}"
-        await interaction.response.edit_message(content=texto, view=None)
+        import random
+        cantidad_libres = random.randint(1, 6)
+        libres = random.sample(range(1, 44), cantidad_libres)
 
+        imagen = crear_imagen_asientos(datos, libres)
+        archivo = discord.File(imagen, filename="ruta.png")
+
+        await interaction.response.edit_message(content="✅ Ruta lanzada", view=None)
+        await interaction.followup.send(file=archivo)
+       
     @discord.ui.button(label="Cancelar ruta", style=discord.ButtonStyle.danger)
     async def cancelar(self, interaction, button):
         await interaction.response.edit_message(content="❌ **Ruta cancelada**\n\nEscribe `/ruta` de nuevo para crear otra.", view=None)
-
-🚌 N° Máquina: {datos['maquina']}
     
     @discord.ui.button(label="Programar ruta", style=discord.ButtonStyle.primary)
     async def programar(self, interaction, button):
