@@ -21,7 +21,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 datos = {}
 
 # ID DE TU CANAL #salidas - NAR BUS
-CANAL_PLANTILLA = 1560755954231021689
+CANAL_PLANTILLA = 1577527356359180332
 
 CIUDADES = ["Pichilemu", "Santiago", "Talca", "Chillán", "San Carlos", "Curicó", "Linares", "San Fernando", "Rancagua"]
 
