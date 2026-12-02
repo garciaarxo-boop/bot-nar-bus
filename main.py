@@ -80,6 +80,18 @@ class ClaseView(discord.ui.View):
         datos['clase'] = "Salón Cama Premium"
         await mostrar_resumen(interaction)
 
+class MaquinaView(discord.ui.View):
+    def __init__(self):
+        super().__init__()
+        options = [discord.SelectOption(label=f"E-{i:02d}", value=f"E-{i:02d}") for i in range(1, 28)]
+        self.select = discord.ui.Select(placeholder="N° MÁQUINA - Busca tu numeración...", options=options)
+        self.select.callback = self.elegir
+        self.add_item(self.select)
+
+    async def elegir(self, interaction: discord.Interaction):
+        datos['maquina'] = self.select.values[0]
+        await mostrar_resumen(interaction)
+
 class FinalView(discord.ui.View):
     @discord.ui.button(label="Confirmar ruta", style=discord.ButtonStyle.success)
     async def confirmar(self, interaction, button):
@@ -90,6 +102,8 @@ class FinalView(discord.ui.View):
     async def cancelar(self, interaction, button):
         await interaction.response.edit_message(content="❌ **Ruta cancelada**\n\nEscribe `/ruta` de nuevo para crear otra.", view=None)
 
+🚌 N° Máquina: {datos['maquina']}
+    
     @discord.ui.button(label="Programar ruta", style=discord.ButtonStyle.primary)
     async def programar(self, interaction, button):
         texto = f"🕐 **RUTA PROGRAMADA**\n\n📍 Origen: {datos['origen']}\n📍 Destino: {datos['destino']}\n🕐 Hora de salida: {datos['salida']}\n🕐 Hora de llegada: {datos['llegada']}\n🛋️ Clase: {datos['clase']}\n\n⏳ Quedó programada"
